@@ -41,7 +41,7 @@ function daily(d) {
     g += `<rect x="${(x - 6).toFixed(1)}" y="${y1.toFixed(1)}" width="12" height="${Math.max(4, y2 - y1).toFixed(1)}" rx="6" fill="#f26a1b" opacity=".85"/>`;
     g += `<text x="${x.toFixed(1)}" y="${(y1 - 4).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="#a84408">${f0(d.temperature_2m_max[i])}°</text>`;
     g += `<text x="${x.toFixed(1)}" y="${(Math.max(y2, y1 + 4) + 11).toFixed(1)}" font-size="10" text-anchor="middle" fill="#1f77b4">${f0(d.temperature_2m_min[i])}°</text>`;
-    g += `<text x="${x.toFixed(1)}" y="${HH - 6}" font-size="9" text-anchor="middle" fill="#5d7079">${new Date(day).toLocaleDateString('fa-IR', { weekday: 'short' })}</text>`;
+    g += `<text x="${x.toFixed(1)}" y="${HH - 6}" font-size="9" text-anchor="middle" fill="#5d7079">${new Date(day).toLocaleDateString(FM.locale ? FM.locale() : 'fa-IR', { weekday: 'short' })}</text>`;
   });
   return '<div class="wx-t">پیش‌بینی ۷ روز (حداقل / حداکثر)</div>' + svg(g, HH);
 }
