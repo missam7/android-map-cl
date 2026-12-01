@@ -56,7 +56,7 @@ async function review(blob, kind, p) {
   URL.revokeObjectURL(u); if (!r) return;
   const id = FM.uid(), time = Date.now();
   try { await put({ id, kind, type: blob.type, buf: await blob.arrayBuffer(), time, lat: p.lat, lng: p.lng, caption: ds.value.trim() }); } catch (e) { toast('ذخیره‌ی فایل روی گوشی ممکن نشد: ' + e.message, 6000); return; }
-  const props = { name: nm.value.trim() || FM.project.nextName(kind === 'photo' ? 'IMG' : 'VID'), mediaId: id, mediaType: kind, symbol: 'pin', 'marker-color': kind === 'photo' ? '#1f77b4' : '#d62728', time: new Date(time).toLocaleString('fa-IR') };
+  const props = { name: nm.value.trim() || FM.project.nextName(kind === 'photo' ? 'IMG' : 'VID'), mediaId: id, mediaType: kind, symbol: 'pin', 'marker-color': kind === 'photo' ? '#1f77b4' : '#d62728', time: new Date(time).toLocaleString((FM.locale ? FM.locale() : 'fa-IR')) };
   if (ds.value.trim()) props.description = ds.value.trim();
   FM.project.addFeature({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } });
   FM.map.setView([p.lat, p.lng], Math.max(FM.map.getZoom(), 18)); toast('ثبت شد و روی نقشه علامت خورد.');
