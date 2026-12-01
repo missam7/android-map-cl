@@ -25,7 +25,7 @@ function render(j, ll) {
   w.appendChild(th);
   w.appendChild(el('div', { class: 'pop-sub', text: 'پیش‌بینی ۷ روز' }));
   const td = el('table', { class: 'pop-tbl' });
-  d.time.forEach((day, i) => td.appendChild(el('tr', {}, [el('th', { text: new Date(day).toLocaleDateString('fa-IR', { weekday: 'short', day: 'numeric', month: 'numeric' }) }), el('td', { text: fa(d.temperature_2m_min[i]) + ' تا ' + fa(d.temperature_2m_max[i], '°') + ' · ' + (WMO[d.weather_code[i]] || '') + ' · بارش ' + fa(d.precipitation_probability_max[i], '٪') + ' · باد تا ' + fa(d.wind_speed_10m_max[i]) })])));
+  d.time.forEach((day, i) => td.appendChild(el('tr', {}, [el('th', { text: new Date(day).toLocaleDateString((FM.locale ? FM.locale() : 'fa-IR'), { weekday: 'short', day: 'numeric', month: 'numeric' }) }), el('td', { text: fa(d.temperature_2m_min[i]) + ' تا ' + fa(d.temperature_2m_max[i], '°') + ' · ' + (WMO[d.weather_code[i]] || '') + ' · بارش ' + fa(d.precipitation_probability_max[i], '٪') + ' · باد تا ' + fa(d.wind_speed_10m_max[i]) })])));
   w.appendChild(td); return w;
 }
 const loc = (t) => { const d = new Date(t); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
