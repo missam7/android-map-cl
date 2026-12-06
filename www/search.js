@@ -186,5 +186,5 @@ async function voiceSearch() {
 }
 btnMic.addEventListener('click', voiceSearch);
 
-FM.search = { run, parseCoord, parseParcelCode, insidePoint, parcelSearch, routeTo, voiceSearch, choose, ROUTE_RE, _t: { norm } };
+FM.search = { run, parseCoord, parseParcelCode, insidePoint, parcelSearch, routeTo, voiceSearch, choose, ROUTE_RE, neshanSearch, nominatimSearch, cancelPending: () => { clearTimeout(timer); seq++; }, _t: { norm } };
 })(window);
