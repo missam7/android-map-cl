@@ -7,7 +7,7 @@ const FA_DIG = '۰۱۲۳۴۵۶۷۸۹', AR_DIG = '٠١٢٣٤٥٦٧٨٩';
 const toLatin = (s) => String(s).replace(/[۰-۹]/g, (d) => FA_DIG.indexOf(d)).replace(/[٠-٩]/g, (d) => AR_DIG.indexOf(d)).replace(/٫/g, '.').replace(/٬/g, ',');
 const N = (s) => toLatin(s).replace(/[\u200c\u200e\u200f]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
 const LETTERS = /[\u0622-\u064A\u066E-\u06D3]/;
-
+const SEEN = new Set();
 const RAW = [
   /* عمومی */
   ['انصراف', 'Cancel'], ['تأیید', 'OK'], ['باشه', 'OK'], ['ذخیره', 'Save'], ['بستن', 'Close'], ['حذف', 'Delete'], ['ویرایش', 'Edit'], ['افزودن', 'Add'],
@@ -81,7 +81,7 @@ const RAW = [
   /* صدا */
   ['صدای راهنما روشن شد', 'Voice guidance is on'], ['گوینده فارسی شد', 'Voice is now Persian']
 ];
-const D = new Map(RAW.map(([a, b]) => [N(a), b]));
+const D = new Map(RAW.concat(root.FM_I18N_EXTRA || []).map(([a, b]) => [N(a), b]));
 
 /* قواعد (روی متن بدون نیم‌فاصله و با ارقام لاتین؛ ترتیب مهم است) */
 const RULES = [
@@ -105,7 +105,7 @@ const RULES = [
   [/(\d+) ساعت و (\d+) دقیقه/, '$1 h $2 min'], [/(\d+) دقیقه/g, '$1 min'],
   [/(\d+) عارضه/g, '$1 features'], [/(\d+) لایه/g, '$1 layers'], [/· ترسیمها$/, '· drawings']
 ];
-
+RULES.unshift(...(root.FM_I18N_RULES || []));
 function translate(s) {
   if (!/[\u0600-\u06FF]/.test(s)) return s;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); if (!m[2]) return s;
@@ -114,7 +114,8 @@ function translate(s) {
   let c = n; for (const [re, rep] of RULES) c = c.replace(re, rep);
   if (c !== n) return m[1] + c + m[3];
   if (!LETTERS.test(m[2])) return m[1] + toLatin(m[2]) + m[3];
-  return s;   // متن کاربر یا ترجمه‌نشده: دست‌نخورده
+  SEEN.add(m[2].replace(/\s+/g, ' ')); return s;   // متن کاربر یا ترجمه‌نشده: دست‌نخورده
+
 }
 
 const SKIP = 'script,style,textarea,[data-no-i18n]', ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
@@ -134,7 +135,7 @@ function missing() {
   const out = new Set(), tw = document.createTreeWalker(document.body, 4);
   for (let n = tw.nextNode(); n; n = tw.nextNode()) { const p = n.parentElement; if (!p || p.closest(SKIP)) continue; if (LETTERS.test(n.nodeValue)) { const t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (t) out.add(t); } }
   document.querySelectorAll('[placeholder],[aria-label],[title]').forEach((e) => { if (e.closest('[data-no-i18n]')) return; ATTRS.forEach((a) => { const v = e.getAttribute(a); if (v && LETTERS.test(v)) out.add(v.trim()); }); });
-  return [...out];
+  SEEN.forEach((t) => out.add(t)); return [...out];
 }
 
 /* انتخاب زبان داخل پنجره‌ی «تنظیمات» */
