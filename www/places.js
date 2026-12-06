@@ -145,19 +145,35 @@ FM.map.on('popupopen', (e) => {
   });
 });
 
-/* Enter در کادر جستجو: همه‌ی نتایج را روی نقشه علامت می‌زند، بدون نیاز به انتخاب یکی */
+/* Enter در کادر جستجو: همه‌ی نتایج را از چند منبع روی نقشه علامت می‌زند */
 const clr = document.getElementById('sb-clear'); if (clr) clr.addEventListener('click', clear);
 const inp = document.getElementById('sb-input'); let lastSub = 0;
+const MAX_KM = 30;
+async function osmCategory(text) {
+  const fl = filtersFor(text);
+  return parse(await overpass(`[out:json][timeout:25];(${fl.map((f) => `nwr${f}(${bbox()});`).join('')});out center tags 80;`));
+}
+const asPlace = (x) => (x.title !== undefined ? { name: x.title, kind: x.tag || '', lat: x.lat, lng: x.lng } : x);
 async function submit(text) {
-  const q = String(text || '').trim(); if (!q || Date.now() - lastSub < 1500) return; lastSub = Date.now();
-  clear(); const rb = document.getElementById('sb-results');
-  if (filtersFor(q).length) { if (rb) rb.hidden = true; if (inp) inp.blur(); search(q); return; }
-  const items = await FM.search.run(q), pl = (items || []).filter((x) => x.type === 'place');
-  if (pl.length >= 2) { if (rb) rb.hidden = true; if (inp) inp.blur(); plotItems(pl); }
-  else if (items && items.length) FM.search.choose(items[0]);
+  const q = String(text || '').trim(); if (!q) return;
+  if (Date.now() - lastSub < 1200) return; lastSub = Date.now();
+  const S = FM.search; if (S && S.cancelPending) S.cancelPending();
+  const rb = document.getElementById('sb-results'); if (rb) rb.hidden = true; if (inp) inp.blur();
+  if (S && (S.parseCoord(q) || S.parseParcelCode(q))) { const items = await S.run(q); if (items && items.length) S.choose(items[0]); return; }
+  clear(); toast('در حال یافتن «' + q + '» در اطراف…', 3000);
+  const c = FM.map.getCenter(), errs = [], jobs = [];
+  const near = (p) => isFinite(p.lat) && isFinite(p.lng) && FM.haversine({ lat: c.lat, lng: c.lng }, { lat: p.lat, lng: p.lng }) <= MAX_KM * 1000;
+  const track = (pr) => pr.then((list) => addMarkers((list || []).map(asPlace).filter(near))).catch((e) => { errs.push(String((e && e.message) || e)); });
+  if (filtersFor(q).length) jobs.push(track(osmCategory(q)));
+  if (S && S.neshanSearch) jobs.push(track(S.neshanSearch(q)));
+  if (S && S.nominatimSearch) jobs.push(track(S.nominatimSearch(q)));
+  await Promise.all(jobs);
+  if (!group.getLayers().length) toast(errs.length ? 'جستجو ممکن نشد: ' + errs[0] : 'موردی در 30 کیلومتری نقشه پیدا نشد.', 6000);
 }
 if (inp) {
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); submit(inp.value); } });
+  const go = (e) => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); submit(inp.value); } };
+  inp.addEventListener('keydown', go);
+  inp.addEventListener('keyup', go);
   inp.addEventListener('search', () => { if (inp.value) submit(inp.value); });
 }
 FM.places = { nearest, search, submit, plotItems, clear, isCategory: (q) => filtersFor(q).length > 0 };
